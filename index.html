@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Keuangan Perusahaan | PT. Damar Global Network</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- Login Screen Overlay -->
+    <div id="login-screen" class="login-overlay">
+        <div class="login-bg-glow">
+            <div class="glow-sphere glow-1"></div>
+            <div class="glow-sphere glow-2"></div>
+        </div>
+        <div class="login-card animate-fade-in">
+            <div class="login-logo-container">
+                <img src="logo.png" alt="PT. Damar Global Network Logo" class="login-logo">
+            </div>
+            <div class="login-header">
+                <h2>PT. Damar Global Network</h2>
+                <p>Sistem Keuangan Perusahaan</p>
+            </div>
+            <form id="login-form">
+                <div class="login-form-group">
+                    <label for="login-username"><i data-lucide="user"></i> Nama Pengguna</label>
+                    <input type="text" id="login-username" placeholder="Masukkan username" required autocomplete="username">
+                </div>
+                <div class="login-form-group">
+                    <label for="login-password"><i data-lucide="lock"></i> Kata Sandi</label>
+                    <div class="password-input-wrapper">
+                        <input type="password" id="login-password" placeholder="Masukkan kata sandi" required autocomplete="current-password">
+                        <button type="button" class="password-toggle-btn" onclick="toggleLoginPassword()">
+                            <i data-lucide="eye" id="password-toggle-icon"></i>
+                        </button>
+                    </div>
+                    <div style="text-align: right; margin-top: 0.25rem;">
+                        <a href="#" onclick="openResetModal(event)" style="font-size: 0.75rem; color: var(--primary); text-decoration: none; font-weight: 500; transition: opacity 0.2s;">Lupa Kata Sandi?</a>
+                    </div>
+                </div>
+                <div class="login-remember-row">
+                    <label class="remember-checkbox-container">
+                        <input type="checkbox" id="login-remember" checked>
+                        <span class="custom-checkmark"></span>
+                        Tetap masuk (7 hari)
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-primary login-btn" id="login-submit-btn">
+                    <span>Masuk ke Dashboard</span>
+                    <i data-lucide="arrow-right"></i>
+                </button>
+                <div id="login-error" class="login-error-msg" style="display: none;"></div>
+            </form>
+        </div>
+    </div>
+
+    <aside class="sidebar" style="display: none;">
+        <div class="logo-container">
+            <img src="logo.png" alt="Logo" class="sidebar-logo">
+        </div>
+        <ul class="nav-links">
+            <li class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard', this)">
+                <i data-lucide="layout-dashboard"></i> Dashboard
+            </li>
+            <li class="nav-item" data-tab="transactions" onclick="switchTab('transactions', this)">
+                <i data-lucide="receipt"></i> Transaksi
+            </li>
+            <li class="nav-item" data-tab="customers" onclick="switchTab('customers', this)">
+                <i data-lucide="users-2"></i> Pelanggan
+            </li>
+            <li class="nav-item" data-tab="partners" onclick="switchTab('partners', this)">
+                <i data-lucide="users"></i> Pemodal
+            </li>
+            <li class="nav-item" data-tab="reports" onclick="switchTab('reports', this)">
+                <i data-lucide="file-text"></i> Laporan Laba Rugi
+            </li>
+            <li class="nav-item" onclick="openChangePasswordModal()" style="margin-top: 1.5rem; border-top: 1px dashed var(--border); padding-top: 1.5rem;">
+                <i data-lucide="key-round"></i> Ubah Sandi
+            </li>
+            <li class="nav-item" onclick="logout()" style="color: var(--danger); font-weight: 600;">
+                <i data-lucide="log-out"></i> Keluar
+            </li>
+        </ul>
+        <div style="margin-top: 1.5rem; padding: 1rem; background: var(--hover-bg); border-radius: var(--radius-md); border: 1px dashed var(--border);">
+            <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.5rem;">Pilih Periode Laporan:</p>
+            <input type="month" id="report-period-picker" style="width: 100%; padding: 0.5rem; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface); color: var(--text-main); font-weight: 600; cursor: pointer;" onchange="refreshAllViews()">
+        </div>
+    </aside>
+
+    <main class="main-content" style="display: none;">
+        <!-- Dashboard Section -->
+        <section id="dashboard-tab" class="tab-content animate-fade-in">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2>Ringkasan Keuangan</h2>
+                <div class="header-actions" style="display: flex; gap: 1rem; align-items: center;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem; background: var(--surface); padding: 0.25rem 0.5rem; border-radius: var(--radius-md); border: 1px solid var(--border);">
+                        <i data-lucide="palette" style="color: var(--primary)"></i>
+                        <select id="theme-selector" onchange="changeTheme(this.value)" style="border: none; background: transparent; color: var(--text-main); font-weight: 600; outline: none; padding: 0.25rem;">
+                            <option value="light">Terang (Default)</option>
+                            <option value="dark">Gelap (Dark Mode)</option>
+                            <option value="ocean">Ocean (Biru)</option>
+                            <option value="forest">Forest (Hijau)</option>
+                            <option value="sunset">Sunset (Jingga)</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="forceSyncToCloud()" id="sync-cloud-btn">
+                        <i data-lucide="cloud-upload"></i> Sinkronkan ke Cloud
+                    </button>
+                </div>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Brutto (Pemasukan)</div>
+                    <div class="stat-value income" id="total-brutto">Rp 0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Pengeluaran</div>
+                    <div class="stat-value expense" id="total-expenses">Rp 0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Netto (Laba)</div>
+                    <div class="stat-value net" id="total-netto">Rp 0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Tunggakan</div>
+                    <div class="stat-value expense" id="total-arrears">Rp 0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Bagi Hasil Per Orang</div>
+                    <div class="stat-value" id="avg-bagi-hasil" style="color: var(--accent)">Rp 0</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Pembagian Modal & Hasil</h2>
+                <div class="modal-section" id="partner-summary">
+                    <!-- Partner cards will be injected here -->
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Diagram Pendapatan Bersih Per Bulan</h2>
+                <div class="monthly-revenue-chart" id="monthly-revenue-chart"></div>
+            </div>
+
+            <div class="card">
+                <h2>Statistik Pelanggan</h2>
+                <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+                    <div class="stat-card">
+                        <div class="stat-label">Pelanggan PPPOE</div>
+                        <div class="stat-value" id="count-pppoe">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Pelanggan Static</div>
+                        <div class="stat-value" id="count-static">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Pelanggan Hotspot</div>
+                        <div class="stat-value" id="count-hotspot">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Total Pelanggan</div>
+                        <div class="stat-value" id="count-total-customers">0</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Transactions Section -->
+        <section id="transactions-tab" class="tab-content animate-fade-in" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2>Riwayat Transaksi</h2>
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    <input type="text" id="search-transactions" placeholder="Cari transaksi..." class="search-input"
+                        oninput="renderTransactions()">
+                    <button class="btn btn-primary" onclick="toggleForm()"><i data-lucide="plus"></i> Tambah Data</button>
+                </div>
+            </div>
+
+            <div id="payment-method-summary" class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 2rem;">
+                <!-- Summary cards dynamically injected -->
+            </div>
+
+            <div id="transaction-form-container" class="card" style="display: none;">
+                <h3 id="transaction-form-title">Input Transaksi Baru</h3>
+                <form id="transaction-form">
+                    <input type="hidden" id="transaction-edit-index" value="-1">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Tanggal</label>
+                            <input type="date" id="input-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Nama Pelanggan</label>
+                            <input type="text" id="input-desc" list="customer-list-datalist"
+                                placeholder="Ketik atau pilih nama" onchange="autoFillCustomerData()" required>
+                            <datalist id="customer-list-datalist"></datalist>
+                        </div>
+                        <div class="form-group">
+                            <label>Tipe Layanan</label>
+                            <select id="input-service">
+                                <option value="PPPOE">PPPOE</option>
+                                <option value="STATIC">STATIC</option>
+                                <option value="HOTSPOT">HOTSPOT 1 HP</option>
+                                <option value="LAIN-LAIN">Lain-lain</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Income: Voucher (Rp)</label>
+                            <input type="number" id="input-income-voucher" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Income: Rumahan (Rp)</label>
+                            <input type="number" id="input-income-rumahan" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Income: Lain-lain (Rp)</label>
+                            <input type="number" id="input-income-others" value="0">
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Pengeluaran (Rp)</label>
+                            <input type="number" id="input-expense" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Metode Pembayaran</label>
+                            <input type="text" id="input-method" list="method-list-datalist" placeholder="Pilih atau ketik metode" required>
+                            <datalist id="method-list-datalist">
+                                <option value="CASH"></option>
+                                <option value="TF"></option>
+                                <option value="M-BANKING"></option>
+                            </datalist>
+                        </div>
+                        <div class="form-group">
+                            <label>Tunggakan (Rp)</label>
+                            <input type="number" id="input-arrears" value="0">
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 1rem;">
+                        <button type="submit" class="btn btn-primary">Simpan Transaksi</button>
+                        <button type="button" class="btn" style="background: #e2e8f0;"
+                            onclick="toggleForm()">Batal</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="table-container">
+                    <table id="transaction-table">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Tanggal</th>
+                                <th>Nama pelanggan</th>
+                                <th>Pelanggan</th>
+                                <th>Voucher</th>
+                                <th>Rumahan</th>
+                                <th>Lain-lain</th>
+                                <th>Pengeluaran</th>
+                                <th>Metode</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transaction-tbody">
+                            <!-- Transactions will be injected here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Customers Section -->
+        <section id="customers-tab" class="tab-content animate-fade-in" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2>Manajemen Pelanggan</h2>
+                <button class="btn btn-primary" onclick="addNewCustomer()"><i data-lucide="user-plus"></i> Tambah
+                    Pelanggan Baru</button>
+            </div>
+
+            <div class="customer-split-layout">
+                <!-- Left Side: Customer List -->
+                <div class="customer-list-side">
+                    <!-- Ringkasan Status -->
+                    <div style="padding: 1rem; border-bottom: 1px solid var(--border); background: #f8fafc;">
+                        <div style="display: flex; gap: 0.5rem; margin-bottom: 0.75rem;">
+                            <div style="flex: 1; text-align: center; background: white; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border);">
+                                <div style="font-size: 0.65rem; color: var(--text-muted); font-weight: 600;">LUNAS</div>
+                                <div style="font-size: 1.1rem; font-weight: 700; color: var(--success);" id="stat-paid-count">0</div>
+                            </div>
+                            <div style="flex: 1; text-align: center; background: white; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border);">
+                                <div style="font-size: 0.65rem; color: var(--text-muted); font-weight: 600;">BELUM</div>
+                                <div style="font-size: 1.1rem; font-weight: 700; color: var(--danger);" id="stat-unpaid-count">0</div>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 0.25rem;">
+                            <button class="btn btn-sm" style="flex:1; font-size: 0.65rem; padding: 4px;" onclick="setCustomerFilter('all')" id="filter-all">Semua</button>
+                            <button class="btn btn-sm" style="flex:1; font-size: 0.65rem; padding: 4px; background: #dcfce7; color: #166534;" onclick="setCustomerFilter('paid')" id="filter-paid">Lunas</button>
+                            <button class="btn btn-sm" style="flex:1; font-size: 0.65rem; padding: 4px; background: #fee2e2; color: #991b1b;" onclick="setCustomerFilter('unpaid')" id="filter-unpaid">Belum</button>
+                        </div>
+                    </div>
+                    <div class="search-box">
+                        <i data-lucide="search"></i>
+                        <input type="text" id="search-customers" placeholder="Cari nama..."
+                            oninput="updateCustomerList()">
+                    </div>
+                    <div id="customer-names-list" class="names-list">
+                        <!-- Names will be injected here -->
+                    </div>
+                </div>
+
+                <!-- Right Side: Customer Details -->
+                <div class="customer-detail-side">
+                    <div id="no-customer-selected" class="empty-detail">
+                        <i data-lucide="user" style="width: 48px; height: 48px; opacity: 0.2; margin-bottom: 1rem;"></i>
+                        <p>Pilih pelanggan untuk melihat atau mengubah detail</p>
+                    </div>
+
+                    <div id="customer-detail-container" style="display: none;">
+                        <div class="detail-header">
+                            <h3 id="detail-name-display">NAMA PELANGGAN</h3>
+                            <div class="detail-actions">
+                                <button class="btn btn-primary btn-sm" onclick="saveCustomerDetail()">Simpan
+                                    Perubahan</button>
+                                <button class="btn btn-sm" style="background:#fee2e2; color:#991b1b;"
+                                    onclick="confirmDeleteSelected()">Hapus</button>
+                            </div>
+                        </div>
+
+                        <!-- Sub-Tabs Navigation -->
+                        <div class="sub-tabs">
+                            <button class="sub-tab-btn active" data-subtab="identitas" onclick="switchSubTab('identitas', this)">Identitas</button>
+                            <button class="sub-tab-btn" data-subtab="layanan" onclick="switchSubTab('layanan', this)">Layanan & Teknis</button>
+                            <button class="sub-tab-btn" data-subtab="perangkat" onclick="switchSubTab('perangkat', this)">Perangkat</button>
+                            <button class="sub-tab-btn" data-subtab="keuangan" onclick="switchSubTab('keuangan', this)">Keuangan</button>
+                        </div>
+
+                        <form id="customer-detail-form">
+                            <input type="hidden" id="detail-original-name">
+
+                            <!-- Tab: Identitas -->
+                            <div id="subtab-identitas" class="sub-tab-pane active">
+                                <div class="form-group">
+                                    <label>Nama Lengkap</label>
+                                    <input type="text" id="detail-name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>No. WhatsApp</label>
+                                    <input type="text" id="detail-phone" placeholder="0812...">
+                                </div>
+                                <div class="form-group">
+                                    <label>Alamat Lengkap</label>
+                                    <textarea id="detail-address" rows="3"
+                                        placeholder="Alamat rumah pelanggan"></textarea>
+                                </div>
+                            </div>
+
+                            <!-- Tab: Layanan & Teknis -->
+                            <div id="subtab-layanan" class="sub-tab-pane">
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label>Tipe Layanan</label>
+                                        <select id="detail-service">
+                                            <option value="PPPOE">PPPOE</option>
+                                            <option value="STATIC">STATIC</option>
+                                            <option value="HOTSPOT">HOTSPOT</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Bandwidth (Mbps)</label>
+                                        <input type="text" id="detail-bandwidth" placeholder="Contoh: 10 Mbps">
+                                    </div>
+                                </div>
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label>Username PPPoE</label>
+                                        <input type="text" id="detail-username" placeholder="User Mikrotik">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Password PPPoE</label>
+                                        <input type="text" id="detail-password" placeholder="Pass Mikrotik">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>IP Address / Koordinat</label>
+                                    <input type="text" id="detail-tech-info" placeholder="Static IP atau Link Maps">
+                                </div>
+                            </div>
+
+                            <!-- Tab: Perangkat -->
+                            <div id="subtab-perangkat" class="sub-tab-pane">
+                                <div class="form-group">
+                                    <label>SN Modem / ONU</label>
+                                    <input type="text" id="detail-sn" placeholder="Serial Number Perangkat">
+                                </div>
+                                <div class="form-group">
+                                    <label>Merek & Tipe Router</label>
+                                    <input type="text" id="detail-router-model"
+                                        placeholder="Contoh: ZTE F609 / TP-Link">
+                                </div>
+                                <div class="form-group">
+                                    <label>Tanggal Pemasangan</label>
+                                    <input type="date" id="detail-install-date">
+                                </div>
+                            </div>
+
+                            <!-- Tab: Keuangan -->
+                            <div id="subtab-keuangan" class="sub-tab-pane">
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label>Tgl Jatuh Tempo</label>
+                                        <input type="number" id="detail-due-date" min="1" max="31"
+                                            placeholder="Tanggal 1-31">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Biaya Bulanan (Rp)</label>
+                                        <input type="number" id="detail-monthly-fee" placeholder="Nominal tagihan">
+                                    </div>
+                                </div>
+                                <div class="card" style="margin-top: 1rem; background: #f8fafc; border: none;">
+                                    <h4>Statistik Pembayaran</h4>
+                                    <div style="display: flex; gap: 2rem; margin-top: 0.5rem;">
+                                        <div>
+                                            <p style="font-size: 0.75rem; color: var(--text-muted);">Total Kontribusi
+                                            </p>
+                                            <p id="detail-total-paid" style="font-weight: 700; color: var(--success);">-
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <p style="font-size: 0.75rem; color: var(--text-muted);">Status Bulan Ini
+                                            </p>
+                                            <p id="detail-month-status" style="font-weight: 700;">-</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Partners Section -->
+        <section id="partners-tab" class="tab-content animate-fade-in" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2>Manajemen Pemodal</h2>
+                <button class="btn btn-primary" onclick="togglePartnerForm()"><i data-lucide="user-plus"></i> Tambah Pemodal</button>
+            </div>
+
+            <div id="partner-form-container" class="card" style="display: none; margin-bottom: 2rem;">
+                <h3 id="partner-form-title">Input Pemodal Baru</h3>
+                <form id="partner-form">
+                    <input type="hidden" id="partner-edit-index" value="-1">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Nama Pemodal</label>
+                            <input type="text" id="partner-name" placeholder="Nama lengkap" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Jumlah Modal (Rp)</label>
+                            <input type="number" id="partner-modal" placeholder="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Persentase Bagi Hasil (%)</label>
+                            <input type="number" id="partner-percent" placeholder="0" step="0.1" required>
+                        </div>
+                        <div class="form-group" style="justify-content: flex-end; flex-direction: row; gap: 0.5rem; align-items: flex-end;">
+                            <button type="submit" class="btn btn-primary">Simpan</button>
+                            <button type="button" class="btn" onclick="togglePartnerForm()">Batal</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <p style="margin-bottom: 1.5rem; color: var(--text-muted);">Daftar pemodal dan persentase pembagian laba bersih.</p>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nama</th>
+                                <th>Modal (Rp)</th>
+                                <th>Persentase</th>
+                                <th>Estimasi Laba</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="partners-tbody">
+                            <!-- Partners will be injected here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reports-tab" class="tab-content animate-fade-in" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2>Laporan Laba Rugi (Income Statement)</h2>
+                <button class="btn no-print" onclick="window.print()"><i data-lucide="printer"></i> Cetak Laporan</button>
+            </div>
+
+            <div class="card" id="accounting-report">
+                <div
+                    style="text-align: center; margin-bottom: 2rem; border-bottom: 2px solid var(--border); padding-bottom: 1rem;">
+                    <div class="report-logo-container">
+                        <img src="logo.png" alt="Logo" class="report-logo">
+                    </div>
+                    <h3 style="font-size: 1.5rem; margin-bottom: 0.25rem;">PT. DAMAR GLOBAL NETWORK</h3>
+                    <p style="color: var(--text-muted);">LAPORAN LABA RUGI</p>
+                    <p style="font-weight: 600;" id="report-period-text"></p>
+                </div>
+
+                <div class="accounting-grid">
+                    <!-- Revenue Section -->
+                    <div class="acc-row header">I. PENDAPATAN (REVENUE)</div>
+                    <div class="acc-row">
+                        <span>Pendapatan Layanan Rumahan</span>
+                        <span id="acc-rev-rumahan">Rp 0</span>
+                    </div>
+                    <div class="acc-row">
+                        <span>Pendapatan Voucher</span>
+                        <span id="acc-rev-voucher">Rp 0</span>
+                    </div>
+                    <div class="acc-row">
+                        <span>Pendapatan Lain-lain</span>
+                        <span id="acc-rev-others">Rp 0</span>
+                    </div>
+                    <div class="acc-row subtotal">
+                        <span>TOTAL PENDAPATAN USAHA</span>
+                        <span id="acc-total-revenue">Rp 0</span>
+                    </div>
+
+                    <div style="margin-top: 1.5rem;"></div>
+
+                    <!-- Expense Section -->
+                    <div class="acc-row header">II. BEBAN OPERASIONAL (EXPENSES)</div>
+                    <div id="acc-expense-list">
+                        <!-- Dynamic expense items -->
+                    </div>
+                    <div class="acc-row subtotal">
+                        <span>TOTAL BEBAN OPERASIONAL</span>
+                        <span id="acc-total-expense">Rp 0</span>
+                    </div>
+
+                    <div style="margin-top: 2rem; border-top: 2px double var(--border); padding-top: 1rem;"></div>
+                    <div class="acc-row grand-total">
+                        <span>LABA BERSIH (NET INCOME)</span>
+                        <span id="acc-net-income">Rp 0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Distribusi Laba Ke Pemilik</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nama Pemodal</th>
+                                <th>Persentase</th>
+                                <th>Prive / Distribusi Laba</th>
+                            </tr>
+                        </thead>
+                        <tbody id="acc-distribution-tbody">
+                            <!-- Distribution details -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Sync Status Indicator -->
+    <div id="sync-status-indicator" class="sync-indicator">
+        <span class="sync-dot"></span>
+        <span class="sync-text">Cloud Terkoneksi</span>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div id="change-password-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-card animate-fade-in">
+            <div class="modal-header">
+                <h3 style="margin-bottom: 0; display: flex; align-items: center; gap: 0.5rem;"><i data-lucide="key-round" style="color: var(--primary);"></i> Ubah Sandi Keamanan</h3>
+                <button class="modal-close-btn" onclick="closeChangePasswordModal()">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <form id="change-password-form">
+                <div class="form-group" style="margin-bottom: 1rem;">
+                    <label>Nama Pengguna Baru</label>
+                    <input type="text" id="change-username" required autocomplete="username">
+                </div>
+                <div class="form-group" style="margin-bottom: 1rem;">
+                    <label>Sandi Saat Ini</label>
+                    <input type="password" id="current-password-input" placeholder="Masukkan sandi saat ini" required autocomplete="current-password">
+                </div>
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label>Sandi Baru</label>
+                    <input type="password" id="new-password-input" placeholder="Masukkan sandi baru" required autocomplete="new-password">
+                </div>
+                <div class="modal-actions" style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button type="button" class="btn" style="background: var(--hover-bg); color: var(--text-main);" onclick="closeChangePasswordModal()">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan Sandi</button>
+                </div>
+                <div id="change-password-error" class="login-error-msg" style="display: none; margin-top: 1rem;"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Logout Confirmation Modal -->
+    <div id="logout-confirm-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-card animate-fade-in" style="max-width: 380px; text-align: center;">
+            <div style="margin-bottom: 1.5rem; color: var(--danger); display: flex; justify-content: center;">
+                <i data-lucide="log-out" style="width: 48px; height: 48px; stroke-width: 1.5;"></i>
+            </div>
+            <h3 style="margin-bottom: 0.5rem; font-size: 1.25rem;">Konfirmasi Keluar</h3>
+            <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.5rem;">Apakah Anda yakin ingin keluar dari sistem keuangan PT. Damar Global Network?</p>
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <button class="btn" style="background: var(--hover-bg); color: var(--text-main); flex: 1;" onclick="closeLogoutModal()">Batal</button>
+                <button class="btn btn-primary" style="background: var(--danger); flex: 1;" onclick="confirmLogout()">Ya, Keluar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reset Password Modal -->
+    <div id="reset-password-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-card animate-fade-in" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3 style="margin-bottom: 0; display: flex; align-items: center; gap: 0.5rem;"><i data-lucide="shield-alert" style="color: var(--danger);"></i> Pemulihan Kredensial</h3>
+                <button class="modal-close-btn" onclick="closeResetModal()">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <form id="reset-password-form">
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem; line-height: 1.4;">
+                    Untuk menyetel ulang (reset) nama pengguna dan kata sandi ke bawaan awal perusahaan, silakan masukkan <strong>Kunci Master Reset (Master Key)</strong> PT. Damar Global Network.
+                </p>
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label>Kunci Master Reset</label>
+                    <input type="password" id="master-key-input" placeholder="Masukkan Master Key perusahaan" required autocomplete="current-password">
+                </div>
+                <div class="modal-actions" style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button type="button" class="btn" style="background: var(--hover-bg); color: var(--text-main);" onclick="closeResetModal()">Batal</button>
+                    <button type="submit" class="btn btn-primary" style="background: var(--danger);">Reset Kredensial</button>
+                </div>
+                <div id="reset-password-error" class="login-error-msg" style="display: none; margin-top: 1rem;"></div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>
